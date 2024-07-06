@@ -132,9 +132,8 @@ namespace EstateWebsite.Migrations
                     b.Property<bool>("ForSale")
                         .HasColumnType("bit");
 
-                    b.Property<string>("Governorate")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("Governorate")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsApproved")
                         .HasColumnType("bit");
