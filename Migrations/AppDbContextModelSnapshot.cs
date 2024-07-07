@@ -98,6 +98,35 @@ namespace EstateWebsite.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
+            modelBuilder.Entity("EstateWebsite.Models.Comment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EstateId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EstateId");
+
+                    b.ToTable("Comments");
+                });
+
             modelBuilder.Entity("EstateWebsite.Models.Estate", b =>
                 {
                     b.Property<int>("Id")
@@ -368,6 +397,17 @@ namespace EstateWebsite.Migrations
                     b.ToTable("UserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("EstateWebsite.Models.Comment", b =>
+                {
+                    b.HasOne("EstateWebsite.Models.Estate", "Estate")
+                        .WithMany("Comments")
+                        .HasForeignKey("EstateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Estate");
+                });
+
             modelBuilder.Entity("EstateWebsite.Models.Estate", b =>
                 {
                     b.HasOne("EstateWebsite.Models.AppUser", "User")
@@ -448,6 +488,8 @@ namespace EstateWebsite.Migrations
 
             modelBuilder.Entity("EstateWebsite.Models.Estate", b =>
                 {
+                    b.Navigation("Comments");
+
                     b.Navigation("EstateImages");
                 });
 #pragma warning restore 612, 618
