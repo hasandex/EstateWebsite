@@ -264,6 +264,33 @@ namespace EstateWebsite.Migrations
                     b.ToTable("EstateImages");
                 });
 
+            modelBuilder.Entity("EstateWebsite.Models.SaveEstate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("EstateId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UsersId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EstateId");
+
+                    b.HasIndex("UsersId");
+
+                    b.ToTable("SaveEstates");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -430,6 +457,23 @@ namespace EstateWebsite.Migrations
                     b.Navigation("Estate");
                 });
 
+            modelBuilder.Entity("EstateWebsite.Models.SaveEstate", b =>
+                {
+                    b.HasOne("EstateWebsite.Models.Estate", "Estate")
+                        .WithMany("SaveEstates")
+                        .HasForeignKey("EstateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EstateWebsite.Models.AppUser", "Users")
+                        .WithMany("SaveEstates")
+                        .HasForeignKey("UsersId");
+
+                    b.Navigation("Estate");
+
+                    b.Navigation("Users");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -484,6 +528,8 @@ namespace EstateWebsite.Migrations
             modelBuilder.Entity("EstateWebsite.Models.AppUser", b =>
                 {
                     b.Navigation("Estates");
+
+                    b.Navigation("SaveEstates");
                 });
 
             modelBuilder.Entity("EstateWebsite.Models.Estate", b =>
@@ -491,6 +537,8 @@ namespace EstateWebsite.Migrations
                     b.Navigation("Comments");
 
                     b.Navigation("EstateImages");
+
+                    b.Navigation("SaveEstates");
                 });
 #pragma warning restore 612, 618
         }
