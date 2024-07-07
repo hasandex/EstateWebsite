@@ -198,7 +198,7 @@ namespace EstateWebsite.Migrations
 
                     b.Property<string>("UserId")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<double>("latitude")
                         .HasColumnType("float");
@@ -207,6 +207,8 @@ namespace EstateWebsite.Migrations
                         .HasColumnType("float");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Estates");
                 });
@@ -366,6 +368,17 @@ namespace EstateWebsite.Migrations
                     b.ToTable("UserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("EstateWebsite.Models.Estate", b =>
+                {
+                    b.HasOne("EstateWebsite.Models.AppUser", "User")
+                        .WithMany("Estates")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("EstateWebsite.Models.EstateImages", b =>
                 {
                     b.HasOne("EstateWebsite.Models.Estate", "Estate")
@@ -426,6 +439,11 @@ namespace EstateWebsite.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("EstateWebsite.Models.AppUser", b =>
+                {
+                    b.Navigation("Estates");
                 });
 
             modelBuilder.Entity("EstateWebsite.Models.Estate", b =>
