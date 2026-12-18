@@ -1,28 +1,47 @@
-﻿
+using System.Net;
+using System.Net.Mail;
+using Microsoft.AspNetCore.Identity.UI.Services;
+
 namespace EstateWebsite.Services
 {
+    // SMTP settings are read from configuration (section "EmailSettings").
+    // Never commit real credentials: use "dotnet user-secrets" or environment variables.
     public class EmailService : IEmailSender
     {
+        private readonly IConfiguration _configuration;
+
+        public EmailService(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
         public async Task SendEmailAsync(string email, string subject, string htmlMessage)
         {
-            var fMail = "removed@example.com";
-            var fPassword = "REMOVED_PASSWORD";
+            var settings = _configuration.GetSection("EmailSettings");
+            var from = settings["From"];
+            var password = settings["Password"];
+            var host = settings["Host"] ?? "smtp-mail.outlook.com";
+            var port = int.TryParse(settings["Port"], out var p) ? p : 587;
 
-            var theMsg = new MailMessage();
-            theMsg.From = new MailAddress(fMail);
-            theMsg.Subject = subject;
-            theMsg.To.Add(email);
-            theMsg.Body = $"<html><body>{htmlMessage}</body></html>";
-            theMsg.IsBodyHtml = true;
+            if (string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(password))
+                return; // email sending is disabled until EmailSettings are configured
 
-            var smtpClint = new SmtpClient("smtp-mail.outlook.com")
+            using var message = new MailMessage
+            {
+                From = new MailAddress(from),
+                Subject = subject,
+                Body = $"<html><body>{htmlMessage}</body></html>",
+                IsBodyHtml = true
+            };
+            message.To.Add(email);
+
+            using var client = new SmtpClient(host, port)
             {
                 EnableSsl = true,
-                Credentials = new NetworkCredential(fMail, fPassword),
-                Port = 587
+                Credentials = new NetworkCredential(from, password)
             };
 
-            smtpClint.Send(theMsg);
+            await client.SendMailAsync(message);
         }
     }
 }
